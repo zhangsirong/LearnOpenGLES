@@ -15,6 +15,19 @@
     self.title = @"LearnOpenGL ES";
     self.navigationController.navigationBar.prefersLargeTitles = YES;
     self.navigationItem.backButtonDisplayMode = UINavigationItemBackButtonDisplayModeMinimal;
+    NSMutableArray<UIAction *> *actions = [NSMutableArray array];
+    __weak typeof(self) weakSelf = self;
+    [LSLesson.chapterNames enumerateObjectsUsingBlock:^(NSString *name, NSUInteger chapter, BOOL *stop) {
+        NSArray<LSLesson *> *lessons = LSLesson.chapters[chapter];
+        NSString *title = [NSString stringWithFormat:@"%02ld–%02ld  %@", (long)lessons.firstObject.number,
+                                                     (long)lessons.lastObject.number, name];
+        [actions addObject:[UIAction actionWithTitle:title image:nil identifier:nil handler:^(UIAction *action) {
+            NSIndexPath *first = [NSIndexPath indexPathForRow:0 inSection:chapter];
+            [weakSelf.tableView scrollToRowAtIndexPath:first atScrollPosition:UITableViewScrollPositionTop animated:YES];
+        }]];
+    }];
+    UIMenu *menu = [UIMenu menuWithTitle:@"跳转到章节" children:actions];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"章节" menu:menu];
     [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:@"lesson"];
 }
 

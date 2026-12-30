@@ -102,6 +102,28 @@
 		A00B00000000000000000033 /* LSCubeView.m in Sources */ = {isa = PBXBuildFile; fileRef = A00B00000000000000000032 /* LSCubeView.m */; };
 		A01000000000000000000001 /* RenderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A01000000000000000000002 /* RenderTests.m */; };
 		A02000000000000000000001 /* Previews in Resources */ = {isa = PBXBuildFile; fileRef = A02000000000000000000002 /* Previews */; };
+		B00000000000000000000012 /* Deferred.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000011 /* Deferred.m */; };
+		B00000000000000000000022 /* Glow.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000021 /* Glow.m */; };
+		B00000000000000000000042 /* LSBatch.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000041 /* LSBatch.m */; };
+		B00000000000000000000062 /* LSEnvironment.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000061 /* LSEnvironment.m */; };
+		B00000000000000000000092 /* LSLabView.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000091 /* LSLabView.m */; };
+		B000000000000000000000C2 /* LSModelLoadingView.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000000C1 /* LSModelLoadingView.m */; };
+		B000000000000000000000E2 /* LSOrbitAssets.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000000E1 /* LSOrbitAssets.m */; };
+		B00000000000000000000102 /* LSOrbitGame.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000101 /* LSOrbitGame.m */; };
+		B00000000000000000000122 /* LSOrbitView.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000121 /* LSOrbitView.m */; };
+		B00000000000000000000132 /* Models in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000131 /* Models */; };
+		B00000000000000000000142 /* PBR.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000141 /* PBR.m */; };
+		B00000000000000000000152 /* Parallel.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000151 /* Parallel.m */; };
+		B00000000000000000000162 /* Pipeline.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000161 /* Pipeline.m */; };
+		B00000000000000000000172 /* Practice.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000171 /* Practice.m */; };
+		B00000000000000000000182 /* Scene.m in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000181 /* Scene.m */; };
+		B00000000000000000000192 /* Shaders in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000191 /* Shaders */; };
+		B000000000000000000001A2 /* Shadows.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001A1 /* Shadows.m */; };
+		B000000000000000000001B2 /* Skin.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001B1 /* Skin.m */; };
+		B000000000000000000001C2 /* Submission.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001C1 /* Submission.m */; };
+		B000000000000000000001D2 /* Surface.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001D1 /* Surface.m */; };
+		B000000000000000000001E2 /* Terrain.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001E1 /* Terrain.m */; };
+		B000000000000000000001F2 /* Transparency.m in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001F1 /* Transparency.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -238,6 +260,37 @@
 		A01000000000000000000002 /* RenderTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenderTests.m; sourceTree = "<group>"; };
 		A01000000000000000000003 /* LearnOpenGLESTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LearnOpenGLESTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A02000000000000000000002 /* Previews */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Previews; sourceTree = "<group>"; };
+		B00000000000000000000011 /* Deferred.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Deferred.m; sourceTree = "<group>"; };
+		B00000000000000000000021 /* Glow.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Glow.m; sourceTree = "<group>"; };
+		B00000000000000000000031 /* LSBatch.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSBatch.h; sourceTree = "<group>"; };
+		B00000000000000000000041 /* LSBatch.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSBatch.m; sourceTree = "<group>"; };
+		B00000000000000000000051 /* LSEnvironment.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSEnvironment.h; sourceTree = "<group>"; };
+		B00000000000000000000061 /* LSEnvironment.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSEnvironment.m; sourceTree = "<group>"; };
+		B00000000000000000000071 /* LSFrustum.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSFrustum.h; sourceTree = "<group>"; };
+		B00000000000000000000081 /* LSLabView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSLabView.h; sourceTree = "<group>"; };
+		B00000000000000000000091 /* LSLabView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSLabView.m; sourceTree = "<group>"; };
+		B000000000000000000000A1 /* LSLabs.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSLabs.h; sourceTree = "<group>"; };
+		B000000000000000000000B1 /* LSModelLoadingView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSModelLoadingView.h; sourceTree = "<group>"; };
+		B000000000000000000000C1 /* LSModelLoadingView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSModelLoadingView.m; sourceTree = "<group>"; };
+		B000000000000000000000D1 /* LSOrbitAssets.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSOrbitAssets.h; sourceTree = "<group>"; };
+		B000000000000000000000E1 /* LSOrbitAssets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSOrbitAssets.m; sourceTree = "<group>"; };
+		B000000000000000000000F1 /* LSOrbitGame.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSOrbitGame.h; sourceTree = "<group>"; };
+		B00000000000000000000101 /* LSOrbitGame.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSOrbitGame.m; sourceTree = "<group>"; };
+		B00000000000000000000111 /* LSOrbitView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSOrbitView.h; sourceTree = "<group>"; };
+		B00000000000000000000121 /* LSOrbitView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSOrbitView.m; sourceTree = "<group>"; };
+		B00000000000000000000131 /* Models */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Models; sourceTree = "<group>"; };
+		B00000000000000000000141 /* PBR.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PBR.m; sourceTree = "<group>"; };
+		B00000000000000000000151 /* Parallel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Parallel.m; sourceTree = "<group>"; };
+		B00000000000000000000161 /* Pipeline.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Pipeline.m; sourceTree = "<group>"; };
+		B00000000000000000000171 /* Practice.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Practice.m; sourceTree = "<group>"; };
+		B00000000000000000000181 /* Scene.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Scene.m; sourceTree = "<group>"; };
+		B00000000000000000000191 /* Shaders */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Shaders; sourceTree = "<group>"; };
+		B000000000000000000001A1 /* Shadows.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Shadows.m; sourceTree = "<group>"; };
+		B000000000000000000001B1 /* Skin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Skin.m; sourceTree = "<group>"; };
+		B000000000000000000001C1 /* Submission.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Submission.m; sourceTree = "<group>"; };
+		B000000000000000000001D1 /* Surface.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Surface.m; sourceTree = "<group>"; };
+		B000000000000000000001E1 /* Terrain.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Terrain.m; sourceTree = "<group>"; };
+		B000000000000000000001F1 /* Transparency.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Transparency.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -273,6 +326,7 @@
 			isa = PBXGroup;
 			children = (
 				1F0F1E181E86616200C101F3 /* LearnOpenGLES */,
+				B00000000000000000000001 /* Labs */,
 				1F0F1E041E86591600C101F3 /* AppDelegate.h */,
 				1F0F1E051E86591600C101F3 /* AppDelegate.m */,
 				1F0F1E071E86591600C101F3 /* RootViewController.h */,
@@ -638,6 +692,44 @@
 			path = LearnOpenGLESTests;
 			sourceTree = "<group>";
 		};
+		B00000000000000000000001 /* Labs */ = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000011 /* Deferred.m */,
+				B00000000000000000000021 /* Glow.m */,
+				B00000000000000000000031 /* LSBatch.h */,
+				B00000000000000000000041 /* LSBatch.m */,
+				B00000000000000000000051 /* LSEnvironment.h */,
+				B00000000000000000000061 /* LSEnvironment.m */,
+				B00000000000000000000071 /* LSFrustum.h */,
+				B00000000000000000000081 /* LSLabView.h */,
+				B00000000000000000000091 /* LSLabView.m */,
+				B000000000000000000000A1 /* LSLabs.h */,
+				B000000000000000000000B1 /* LSModelLoadingView.h */,
+				B000000000000000000000C1 /* LSModelLoadingView.m */,
+				B000000000000000000000D1 /* LSOrbitAssets.h */,
+				B000000000000000000000E1 /* LSOrbitAssets.m */,
+				B000000000000000000000F1 /* LSOrbitGame.h */,
+				B00000000000000000000101 /* LSOrbitGame.m */,
+				B00000000000000000000111 /* LSOrbitView.h */,
+				B00000000000000000000121 /* LSOrbitView.m */,
+				B00000000000000000000131 /* Models */,
+				B00000000000000000000141 /* PBR.m */,
+				B00000000000000000000151 /* Parallel.m */,
+				B00000000000000000000161 /* Pipeline.m */,
+				B00000000000000000000171 /* Practice.m */,
+				B00000000000000000000181 /* Scene.m */,
+				B00000000000000000000191 /* Shaders */,
+				B000000000000000000001A1 /* Shadows.m */,
+				B000000000000000000001B1 /* Skin.m */,
+				B000000000000000000001C1 /* Submission.m */,
+				B000000000000000000001D1 /* Surface.m */,
+				B000000000000000000001E1 /* Terrain.m */,
+				B000000000000000000001F1 /* Transparency.m */,
+			);
+			path = Labs;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -747,6 +839,8 @@
 				1F1B9AC31E87030400D51365 /* container.jpg in Resources */,
 				1FCCE2B91E86CD3200DE68ED /* AnimationTriangle.vsh in Resources */,
 				1FE4D0E01E87E24D0076770A /* 3DCube.vsh in Resources */,
+				B00000000000000000000132 /* Models in Resources */,
+				B00000000000000000000192 /* Shaders in Resources */,
 				A02000000000000000000001 /* Previews in Resources */,
 				1F0F1E0E1E86591600C101F3 /* Assets.xcassets in Resources */,
 				1F4F21771E8C1904000A0733 /* Material.vsh in Resources */,
@@ -800,6 +894,26 @@
 				A00B00000000000000000013 /* LSLesson.m in Sources */,
 				A00B00000000000000000023 /* LSQuadView.m in Sources */,
 				A00B00000000000000000033 /* LSCubeView.m in Sources */,
+				B00000000000000000000012 /* Deferred.m in Sources */,
+				B00000000000000000000022 /* Glow.m in Sources */,
+				B00000000000000000000042 /* LSBatch.m in Sources */,
+				B00000000000000000000062 /* LSEnvironment.m in Sources */,
+				B00000000000000000000092 /* LSLabView.m in Sources */,
+				B000000000000000000000C2 /* LSModelLoadingView.m in Sources */,
+				B000000000000000000000E2 /* LSOrbitAssets.m in Sources */,
+				B00000000000000000000102 /* LSOrbitGame.m in Sources */,
+				B00000000000000000000122 /* LSOrbitView.m in Sources */,
+				B00000000000000000000142 /* PBR.m in Sources */,
+				B00000000000000000000152 /* Parallel.m in Sources */,
+				B00000000000000000000162 /* Pipeline.m in Sources */,
+				B00000000000000000000172 /* Practice.m in Sources */,
+				B00000000000000000000182 /* Scene.m in Sources */,
+				B000000000000000000001A2 /* Shadows.m in Sources */,
+				B000000000000000000001B2 /* Skin.m in Sources */,
+				B000000000000000000001C2 /* Submission.m in Sources */,
+				B000000000000000000001D2 /* Surface.m in Sources */,
+				B000000000000000000001E2 /* Terrain.m in Sources */,
+				B000000000000000000001F2 /* Transparency.m in Sources */,
 				1F0F1E061E86591600C101F3 /* AppDelegate.m in Sources */,
 				1FE4D0B41E87AB110076770A /* LSFourFaceTextureView.m in Sources */,
 				1F1736291E92B6C000E65D23 /* LSLightingTextView.m in Sources */,

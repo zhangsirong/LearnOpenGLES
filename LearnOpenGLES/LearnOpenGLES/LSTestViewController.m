@@ -43,6 +43,7 @@
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 8;
     stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [stack addArrangedSubview:[self lessonNavigation]];
     [notes addSubview:stack];
 
     UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
@@ -65,6 +66,36 @@
         [stack.bottomAnchor constraintEqualToAnchor:notes.contentLayoutGuide.bottomAnchor constant:-16],
     ]];
     if (_openGLView.animated) [self updatePlaybackButton];
+}
+
+- (UIView *)lessonNavigation
+{
+    NSArray<LSLesson *> *lessons = [LSLesson.chapters valueForKeyPath:@"@unionOfArrays.self"];
+    UIStackView *row = [UIStackView new];
+    row.distribution = UIStackViewDistributionFillEqually;
+    row.spacing = 12;
+    for (NSInteger delta = -1; delta <= 1; delta += 2) {
+        NSInteger index = _lesson.number - 1 + delta;
+        UIButtonConfiguration *config = UIButtonConfiguration.tintedButtonConfiguration;
+        config.title = delta < 0 ? @"上一课" : @"下一课";
+        UIButton *button = [UIButton buttonWithConfiguration:config primaryAction:nil];
+        button.enabled = index >= 0 && index < (NSInteger)lessons.count;
+        button.accessibilityIdentifier = delta < 0 ? @"previousLesson" : @"nextLesson";
+        if (button.enabled) {
+            LSLesson *lesson = lessons[index];
+            __weak typeof(self) weakSelf = self;
+            [button addAction:[UIAction actionWithHandler:^(UIAction *action) {
+                UINavigationController *nav = weakSelf.navigationController;
+                if (!nav || nav.topViewController != weakSelf || nav.transitionCoordinator) return;
+                // 替换当前页，避免连续切换时保留之前各课的 EAGLContext。
+                NSMutableArray *pages = [nav.viewControllers mutableCopy];
+                pages[pages.count - 1] = [[LSTestViewController alloc] initWithLesson:lesson];
+                [nav setViewControllers:pages animated:NO];
+            }] forControlEvents:UIControlEventTouchUpInside];
+        }
+        [row addArrangedSubview:button];
+    }
+    return row;
 }
 
 - (void)updatePlaybackButton

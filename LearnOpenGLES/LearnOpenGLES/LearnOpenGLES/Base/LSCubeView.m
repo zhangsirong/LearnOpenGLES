@@ -153,6 +153,17 @@ static const GLfloat vertices[] = {
 
 - (void)enableCameraPan
 {
+    [self enableCameraPanWithFieldOfView:64];
+}
+
+- (void)enableCameraPanWithFieldOfView:(float)degrees
+{
+    // 相机与光源各课使用同一初始视野，避免边缘箱子在复位时跨越裁剪面。
+    // 灯和箱子都使用这一投影矩阵。
+    _projection = GLKMatrix4MakePerspective(GLKMathDegreesToRadians(degrees), 1, .1f, 100);
+    glUseProgram(_program);
+    glUniformMatrix4fv(glGetUniformLocation(_program, "projection"), 1, GL_FALSE, _projection.m);
+
     [self addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(pan:)]];
     UITapGestureRecognizer *reset = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(resetCamera)];
     reset.numberOfTapsRequired = 2;

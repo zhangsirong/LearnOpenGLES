@@ -1,5 +1,7 @@
 #import <XCTest/XCTest.h>
 #import "LSLesson.h"
+#import "LSFrustum.h"
+#import "LSOrbitView.h"
 #import "LSShaderTool.h"
 #import "RootViewController.h"
 #import "LS3DCubeView.h"
@@ -47,6 +49,8 @@ static NSUInteger differences(NSData *a, NSData *b)
         if (width != side || height != side) return;
         XCTAssertEqual(glCheckFramebufferStatus(GL_FRAMEBUFFER), (GLenum)GL_FRAMEBUFFER_COMPLETE);
         pixels = [NSMutableData dataWithLength:width * height * sizeof(Pixel)];
+        // 测试在多个独立上下文间切换。仅在取样时等待 GPU 完成本帧的命令。
+        glFinish();
         glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.mutableBytes);
     }];
     XCTAssertNil(view.renderError, @"%@ %@", view.class, view.renderError);
@@ -97,10 +101,15 @@ static NSUInteger differences(NSData *a, NSData *b)
 
     const Pixel *a = frame.bytes, *b = expected.bytes;
     NSUInteger changed = 0;
+    int first = -1;
     for (int i = 0; i < side * side; i++) {
-        if (MAX(MAX(abs(a[i].r - b[i].r), abs(a[i].g - b[i].g)), abs(a[i].b - b[i].b)) > 20) changed++;
+        if (MAX(MAX(abs(a[i].r - b[i].r), abs(a[i].g - b[i].g)), abs(a[i].b - b[i].b)) > 20) {
+            if (first < 0) first = i;
+            changed++;
+        }
     }
-    XCTAssertLessThan(changed, side * side * 0.015, @"%@ 与 %@ 差异过大", lesson.title, lesson.previewName);
+    XCTAssertLessThan(changed, side * side * 0.015, @"%@ 与 %@ 差异过大，首个差异坐标 (%d, %d)",
+                      lesson.title, lesson.previewName, first % side, first / side);
 }
 
 - (void)verify:(NSInteger)number
@@ -136,7 +145,14 @@ static NSUInteger differences(NSData *a, NSData *b)
             if (nearColor(p, (Pixel){255, 128, 51})) orange++;
             if (nearColor(p, (Pixel){255, 255, 0})) yellow++;
         }
-        if (number == 1) {
+        if (number >= 28) {
+            // 新章节有天空盒和全屏后处理，不能假定画面有固定的背景色。
+            NSUInteger different = 0;
+            for (int j = 1; j < side * side; j++) {
+                if (!nearColor(pixels[j], pixels[0])) different++;
+            }
+            XCTAssertGreaterThan(different, 500u, @"%@ 画面接近纯色", lesson.title);
+        } else if (number == 1) {
             XCTAssertEqual(foreground, 0u);
         } else {
             XCTAssertGreaterThan(foreground, side * side / 100);
@@ -156,6 +172,47 @@ static NSUInteger differences(NSData *a, NSData *b)
         if (view.animated) {
             XCTAssertGreaterThan(differences(frame, [self frame:view at:1.2]), 120u, @"%@ 动画无变化", lesson.title);
         }
+        if (number == 34) {
+            // 上、下两个面分别跨过左、右分界，重复绘制时也必须完整。
+            XCTAssertGreaterThan(pixels[238 * side + 125].g, 180);
+            XCTAssertGreaterThan(pixels[80 * side + 180].b, 95);
+            XCTAssertEqual(differences(frame, [self frame:view at:1.2]), 0u);
+        }
+        // 同一场景左右两组使用反向提交顺序。加权透明应消除顺序造成的差异。
+        if (number == 71 || number == 72) {
+            NSUInteger changed = 0;
+            for (int y = 0; y < side; y++) for (int x = 0; x < side / 2; x++) {
+                int i = y * side + x;
+                if (!nearColor(pixels[i], pixels[i + side / 2])) changed++;
+            }
+            if (number == 71) XCTAssertGreaterThan(changed, 3000u);
+            if (number == 72) XCTAssertLessThan(changed, 80u);
+        }
+        if (number >= 58 && number <= 70) {
+            LSOrbitView *orbit = (LSOrbitView *)view;
+            XCTAssertNotNil(orbit.game);
+            XCTAssertEqual(orbit.gestureRecognizers.count, 2u);
+            XCTAssertEqual(orbit.stage, number - 58);
+            XCTAssertFalse(orbit.soundEnabled);
+            orbit.paused = NO;
+            if (number == 61) {
+                [orbit tap];
+                XCTAssertEqual(orbit.game.level, 1);
+                XCTAssertGreaterThan(differences(frame, [self frame:view at:1.2]), 2000u);
+                [orbit tap];
+                XCTAssertEqual(orbit.game.level, 0);
+            } else {
+                [orbit moveTo:.22];
+                XCTAssertEqualWithAccuracy(orbit.game.pilot, .22, .001);
+                if (number >= 68) {
+                    [orbit tap];
+                    XCTAssertTrue(orbit.soundEnabled);
+                    [orbit tap];
+                    XCTAssertFalse(orbit.soundEnabled);
+                }
+            }
+            orbit.paused = YES;
+        }
         if (number == 11) {
             UISlider *slider = ((LSFlexableMixTextureView *)view).slider;
             slider.value = 0;
@@ -165,12 +222,15 @@ static NSUInteger differences(NSData *a, NSData *b)
             [slider sendActionsForControlEvents:UIControlEventValueChanged];
             XCTAssertGreaterThan(differences(wood, [self frame:view at:0]), 15000u);
         }
-        if (number == 17 || number >= 23) {
+        if (number == 17 || (number >= 23 && number <= 27)) {
             LSCubeView *scene = (LSCubeView *)view;
             XCTAssertEqual(scene.gestureRecognizers.count, 2u);
             [scene moveCameraBy:CGPointMake(55, 32)];
             XCTAssertGreaterThan(differences(frame, [self frame:scene at:0.38]), 500u);
             [scene resetCamera];
+            XCTAssertEqual(scene.cameraPosition.x, 0);
+            XCTAssertEqual(scene.cameraPosition.y, 0);
+            XCTAssertEqual(scene.cameraPosition.z, 3);
             XCTAssertEqual(differences(frame, [self frame:scene at:0.38]), 0u);
         }
     } @finally {
@@ -182,7 +242,7 @@ static NSUInteger differences(NSData *a, NSData *b)
 {
     XCTAssertEqual(LSLesson.chapterNames.count, LSLesson.chapters.count);
     NSArray *lessons = [LSLesson.chapters valueForKeyPath:@"@unionOfArrays.self"];
-    XCTAssertEqual(lessons.count, 27u);
+    XCTAssertEqual(lessons.count, 82u);
     NSMutableSet *classes = [NSMutableSet set];
     for (LSLesson *lesson in lessons) {
         XCTAssertTrue([lesson.viewClass isSubclassOfClass:LSBaseDisplayLinkView.class]);
@@ -271,6 +331,130 @@ static NSUInteger differences(NSData *a, NSData *b)
     XCTAssertTrue([error containsString:@"Missing.vsh"]);
 }
 
+- (void)testOrbitDetectionAndReflection
+{
+    for (NSNumber *stage in @[@(LSDetect), @(LSResolve)]) {
+        LSOrbitGame *game = [[LSOrbitGame alloc] initWithStage:stage.integerValue];
+        game.ball = CGPointMake(.5, .422);
+        game.velocity = CGVectorMake(0, .72);
+        LSEvent event = [game step];
+        XCTAssertEqual(game.lit.count, 1u);
+        if (game.stage == LSDetect) {
+            XCTAssertEqual(event, 0u);
+            XCTAssertGreaterThan(game.velocity.dy, 0);
+            for (int i = 0; i < 20; i++) [game step];
+            XCTAssertEqual(game.lit.count, 0u);
+        } else {
+            XCTAssertEqual(event, LSBounce);
+            XCTAssertLessThan(game.velocity.dy, 0);
+            XCTAssertEqualWithAccuracy(game.ball.y, .424, .0001);
+            XCTAssertEqualWithAccuracy(hypot(game.velocity.dx, game.velocity.dy), .72, .0001);
+        }
+    }
+}
+
+- (void)testOrbitPowerAndPaddle
+{
+    LSOrbitGame *game = [[LSOrbitGame alloc] initWithStage:LSPower];
+    CGFloat width = game.halfWidth;
+    game.pilot = game.chip.x;
+    game.velocity = CGVectorMake(0, 0);
+    LSEvent event = 0;
+    for (int i = 0; i < 160; i++) event |= [game step];
+    XCTAssertTrue(event & LSCollect);
+    XCTAssertGreaterThan(game.halfWidth, width);
+    for (int i = 0; i < 600; i++) [game step];
+    XCTAssertEqualWithAccuracy(game.halfWidth, width, .001);
+    game.ball = CGPointMake(game.pilot - .08, .133);
+    game.velocity = CGVectorMake(0, -.72);
+    XCTAssertTrue([game step] & LSBounce);
+    XCTAssertGreaterThan(game.velocity.dy, 0);
+    XCTAssertLessThan(game.velocity.dx, 0);
+}
+
+- (void)testOrbitLevelsAndRestart
+{
+    LSOrbitGame *game = [[LSOrbitGame alloc] initWithStage:LSFinal];
+    for (NSInteger level = 0; level <= 1; level++) {
+        XCTAssertEqual(game.level, level);
+        XCTAssertFalse(game.finished);
+        XCTAssertEqual(game.lit.count, 0u);
+        NSArray<NSValue *> *centers = game.centers;
+        XCTAssertEqual(centers.count, level ? 16u : 15u);
+        for (NSValue *value in centers) {
+            CGPoint p = value.CGPointValue;
+            game.ball = CGPointMake(p.x, p.y - .05);
+            game.velocity = CGVectorMake(0, .72);
+            XCTAssertTrue([game step] & LSBounce);
+        }
+    }
+    XCTAssertTrue(game.won);
+    XCTAssertTrue(game.finished);
+    [game restart];
+    for (int i = 0; i < 3; i++) {
+        game.ball = CGPointMake(.06, -.022);
+        game.velocity = CGVectorMake(0, -.72);
+        [game step];
+        XCTAssertEqual(game.lives, 2 - i);
+    }
+    XCTAssertTrue(game.finished);
+    XCTAssertFalse(game.won);
+    [game restart];
+    XCTAssertEqual(game.level, 0);
+    XCTAssertEqual(game.lives, 3);
+    XCTAssertFalse(game.finished);
+}
+
+- (void)testFrustumBoundaries
+{
+    GLKMatrix4 clip = GLKMatrix4Identity;
+    XCTAssertTrue(LSSphereVisible(clip, V(0,0,0), .2));
+    for (int i = 0; i < 3; i++) for (int sign = -1; sign <= 1; sign += 2) {
+        GLKVector3 center = V(0,0,0);
+        center.v[i] = sign * 1.125;
+        XCTAssertTrue(LSSphereVisible(clip, center, .125));
+        XCTAssertFalse(LSSphereVisible(clip, center, .12));
+    }
+    GLKMatrix4 projection = GLKMatrix4MakePerspective(M_PI_2, 1, 1, 10);
+    XCTAssertTrue(LSSphereVisible(projection, V(0,0,-4), .1));
+    XCTAssertFalse(LSSphereVisible(projection, V(0,0,4), .1));
+    XCTAssertFalse(LSSphereVisible(projection, V(0,0,-11), .1));
+}
+
+- (UIButton *)buttonNamed:(NSString *)name inView:(UIView *)view
+{
+    if ([view isKindOfClass:UIButton.class] && [view.accessibilityIdentifier isEqualToString:name]) {
+        return (UIButton *)view;
+    }
+    for (UIView *child in view.subviews) {
+        UIButton *button = [self buttonNamed:name inView:child];
+        if (button) return button;
+    }
+    return nil;
+}
+
+- (void)testChapterBoundaryNavigation
+{
+    UINavigationController *nav = (UINavigationController *)self.appWindow.rootViewController;
+    [nav popToRootViewControllerAnimated:NO];
+    XCTAssertEqual(nav.topViewController.navigationItem.rightBarButtonItem.menu.children.count,
+                   LSLesson.chapters.count);
+    NSArray<LSLesson *> *lessons = [LSLesson.chapters valueForKeyPath:@"@unionOfArrays.self"];
+    LSTestViewController *detail = [[LSTestViewController alloc] initWithLesson:lessons[26]];
+    [nav pushViewController:detail animated:NO];
+    UIButton *next = [self buttonNamed:@"nextLesson" inView:detail.view];
+    XCTAssertNotNil(next);
+    [next sendActionsForControlEvents:UIControlEventTouchUpInside];
+    LSTestViewController *current = (LSTestViewController *)nav.topViewController;
+    [current.view layoutIfNeeded];
+    XCTAssertEqual(nav.viewControllers.count, 2u);
+    XCTAssertEqual(current.openGLView.class, lessons[27].viewClass);
+    UIButton *back = [self buttonNamed:@"previousLesson" inView:current.view];
+    [back sendActionsForControlEvents:UIControlEventTouchUpInside];
+    XCTAssertEqualObjects(nav.topViewController.title, detail.title);
+    [nav popToRootViewControllerAnimated:NO];
+}
+
 - (void)test01_First { [self verify:1]; }
 - (void)test02_Triangle { [self verify:2]; }
 - (void)test03_Rectangle { [self verify:3]; }
@@ -298,5 +482,61 @@ static NSUInteger differences(NSData *a, NSData *b)
 - (void)test25_FlashLight { [self verify:25]; }
 - (void)test26_MultiLight { [self verify:26]; }
 - (void)test27_MultipleLight { [self verify:27]; }
+
+- (void)test28_Import { [self verify:28]; }
+- (void)test29_Mesh { [self verify:29]; }
+- (void)test30_Model { [self verify:30]; }
+- (void)test31_Depth { [self verify:31]; }
+- (void)test32_Stencil { [self verify:32]; }
+- (void)test33_Blend { [self verify:33]; }
+- (void)test34_Cull { [self verify:34]; }
+- (void)test35_Frame { [self verify:35]; }
+- (void)test36_Sky { [self verify:36]; }
+- (void)test37_Buffer { [self verify:37]; }
+- (void)test38_Uniform { [self verify:38]; }
+- (void)test39_Geometry { [self verify:39]; }
+- (void)test40_Instance { [self verify:40]; }
+- (void)test41_MSAA { [self verify:41]; }
+- (void)test42_Blinn { [self verify:42]; }
+- (void)test43_Gamma { [self verify:43]; }
+- (void)test44_Shadow { [self verify:44]; }
+- (void)test45_PointShadow { [self verify:45]; }
+- (void)test46_Normal { [self verify:46]; }
+- (void)test47_Parallax { [self verify:47]; }
+- (void)test48_HDR { [self verify:48]; }
+- (void)test49_Bloom { [self verify:49]; }
+- (void)test50_Deferred { [self verify:50]; }
+- (void)test51_SSAO { [self verify:51]; }
+- (void)test52_MaterialGrid { [self verify:52]; }
+- (void)test53_Cook { [self verify:53]; }
+- (void)test54_Irradiance { [self verify:54]; }
+- (void)test55_Specular { [self verify:55]; }
+- (void)test56_Debug { [self verify:56]; }
+- (void)test57_Text { [self verify:57]; }
+- (void)test58_Intro { [self verify:58]; }
+- (void)test59_Setup { [self verify:59]; }
+- (void)test60_Sprites { [self verify:60]; }
+- (void)test61_Levels { [self verify:61]; }
+- (void)test62_Ball { [self verify:62]; }
+- (void)test63_Detect { [self verify:63]; }
+- (void)test64_Resolve { [self verify:64]; }
+- (void)test65_Particles { [self verify:65]; }
+- (void)test66_Post { [self verify:66]; }
+- (void)test67_Power { [self verify:67]; }
+- (void)test68_Sound { [self verify:68]; }
+- (void)test69_HUD { [self verify:69]; }
+- (void)test70_Final { [self verify:70]; }
+- (void)test71_Order { [self verify:71]; }
+- (void)test72_Weighted { [self verify:72]; }
+- (void)test73_Skin { [self verify:73]; }
+- (void)test74_Cascade { [self verify:74]; }
+- (void)test75_Graph { [self verify:75]; }
+- (void)test76_Frustum { [self verify:76]; }
+- (void)test77_Height { [self verify:77]; }
+- (void)test78_Tess { [self verify:78]; }
+- (void)test79_DSA { [self verify:79]; }
+- (void)test80_Compute { [self verify:80]; }
+- (void)test81_Pyramid { [self verify:81]; }
+- (void)test82_Area { [self verify:82]; }
 
 @end

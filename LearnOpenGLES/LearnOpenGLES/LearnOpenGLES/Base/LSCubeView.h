@@ -16,6 +16,7 @@ extern const GLKVector3 cubePositions[10];
 - (void)drawLampAt:(GLKVector3)position color:(GLKVector3)color;
 
 - (void)enableCameraPan;
+- (void)enableCameraPanWithFieldOfView:(float)degrees;
 - (void)moveCameraBy:(CGPoint)translation;
 - (void)resetCamera;
 

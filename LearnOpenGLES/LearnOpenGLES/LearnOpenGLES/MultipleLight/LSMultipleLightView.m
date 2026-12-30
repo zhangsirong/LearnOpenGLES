@@ -25,7 +25,8 @@ static const GLKVector3 colors[] = {
     [self prepareCube:@"MultipleLight" lamp:@"lamp1"];
     [self bindImage:@"container2.png" unit:0 sampler:"material.diffuse" wrap:GL_CLAMP_TO_EDGE filter:GL_LINEAR_MIPMAP_LINEAR];
     [self bindImage:@"container2_specular.png" unit:1 sampler:"material.specular" wrap:GL_CLAMP_TO_EDGE filter:GL_LINEAR_MIPMAP_LINEAR];
-    [self enableCameraPan];
+    // 环绕相机的半径较大，缩小视野以保留箱子的细节。
+    [self enableCameraPanWithFieldOfView:45];
     glClearColor(0.75f, 0.52f, 0.3f, 1);
     if (self.renderError) return;
     GLuint program = self.program;

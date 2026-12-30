@@ -107,16 +107,24 @@
     glGetRenderbufferParameteriv(GL_RENDERBUFFER, GL_RENDERBUFFER_WIDTH, &_width);
     glGetRenderbufferParameteriv(GL_RENDERBUFFER, GL_RENDERBUFFER_HEIGHT, &_height);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, _colorBuffer);
-    if (glIsEnabled(GL_DEPTH_TEST)) {
+    if (glIsEnabled(GL_DEPTH_TEST) || self.needsStencil) {
         glBindRenderbuffer(GL_RENDERBUFFER, _depthBuffer);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, _width, _height);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, _depthBuffer);
+        glRenderbufferStorage(GL_RENDERBUFFER, self.needsStencil ? GL_DEPTH24_STENCIL8 : GL_DEPTH_COMPONENT16, _width, _height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, self.needsStencil ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, _depthBuffer);
     }
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     if (status != GL_FRAMEBUFFER_COMPLETE || _width <= 0 || _height <= 0) {
         [self fail:[NSString stringWithFormat:@"帧缓冲不完整 0x%04x (%d × %d)", status, _width, _height]];
         return;
     }
+    [self bindDrawable];
+}
+
+- (BOOL)needsStencil { return NO; }
+
+- (void)bindDrawable
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, _framebuffer);
     // 所有示例共用正方形视口，透视矩阵的宽高比为 1。
     GLint side = MIN(_width, _height);
     glViewport((_width - side) / 2, (_height - side) / 2, side, side);

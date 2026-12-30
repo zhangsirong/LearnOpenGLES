@@ -11,6 +11,9 @@
 @property (nonatomic, getter=isPaused) BOOL paused;
 
 // 子类只负责准备资源和绘制。time 是从进入示例起算的动画秒数。
+- (void)fail:(NSString *)message;
+- (void)bindDrawable;
+- (BOOL)needsStencil;
 - (void)prepareGL;
 - (void)drawAtTime:(NSTimeInterval)time;
 - (void)redraw;

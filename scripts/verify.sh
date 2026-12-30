@@ -49,7 +49,7 @@ frames.mkdir()
 seen = set()
 for test in json.loads((attachments / "manifest.json").read_text()):
     for item in test["attachments"]:
-        name = re.match(r"(\d{2})-LS\w+View[_.]", item["suggestedHumanReadableName"])
+        name = re.match(r"(\d{2,})-LS\w+View[_.]", item["suggestedHumanReadableName"])
         if not name:
             continue
         number = int(name[1])
@@ -57,7 +57,15 @@ for test in json.loads((attachments / "manifest.json").read_text()):
             sys.exit(f"重复的示例编号 {number}")
         seen.add(number)
         shutil.copyfile(attachments / item["exportedFileName"], frames / (name[1] + ".png"))
-if seen != set(range(1, 28)):
-    sys.exit(f"渲染图编号与 01–27 不符，实际导出 {sorted(seen)}")
-print(f'{summary["passedTests"]} 项测试通过，27 张渲染图已保存到 {frames}')
+catalog = Path("LearnOpenGLES/LearnOpenGLES")
+numbers = [int(n) for n in re.findall(r"initWithNumber:(\d+) view:", (catalog / "LSLesson.m").read_text())]
+if not numbers or numbers != list(range(1, len(numbers) + 1)):
+    sys.exit("课号缺失、重复或顺序异常")
+expected = {f"{n:02d}.png" for n in numbers}
+references = {path.name for path in (catalog / "Previews").glob("*.png")}
+if references != expected:
+    sys.exit(f"课程表与基准图不一致 {sorted(references ^ expected)}")
+if seen != set(numbers):
+    sys.exit(f"课程表与实际导出编号不一致 {sorted(seen ^ set(numbers))}")
+print(f'{summary["passedTests"]} 项测试通过，{len(seen)} 张渲染图已保存到 {frames}')
 PY
