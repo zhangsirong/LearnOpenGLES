@@ -207,21 +207,35 @@
 
 ## 验证全部示例
 
-在 Xcode 按 **⌘U**，或在仓库根目录执行以下命令。脚本使用 Xcode、iOS 模拟器、Python 3 标准库和支持 `xcresulttool get test-results` 的 Xcode 命令行工具。
+在 Xcode 按 **⌘U**，或在仓库根目录执行以下命令。脚本需要 Python 3 和支持 `xcresulttool get test-results` 的 Xcode 命令行工具。
 
 ```bash
 ./scripts/verify.sh
 ```
 
-默认优先使用已启动的 iPhone 模拟器。也可运行 `xcrun simctl list devices available`，再用 `./scripts/verify.sh <UDID>` 指定 iPhone 或 iPad 模拟器。每次运行会在 `build/verify.*/` 下保留独立的 `Tests.xcresult`、`summary.json`、`xcodebuild.log` 和按课号排列的 `frames/`。
+默认优先使用已启动的 iPhone 模拟器。也可运行 `xcrun simctl list devices available`，再用 `./scripts/verify.sh <UDID>` 指定 iPhone 或 iPad 模拟器。
+
+### 在真机上验证
+
+在 Xcode 的 **Devices and Simulators** 中确认设备型号和 UDID。连接并解锁已启用开发者模式的 iPhone 或 iPad，确保 Xcode 已有可用于该设备的开发证书和描述文件。测试目标要求 iOS 17 或更高版本。将下方两个占位值换成本机的团队 ID 和设备 UDID。
+
+```bash
+DEVELOPMENT_TEAM="<Team ID>" ./scripts/verify.sh --device "<UDID>"
+```
+
+脚本会在指定设备上安装并启动测试应用。团队 ID 仅传给这次构建。运行结束会核对测试报告中的平台与设备 ID。
+
+### 查看结果
+
+每次运行会在 `build/verify.*/` 下保留独立的 `Tests.xcresult`、`summary.json`、`xcodebuild.log` 和按课号排列的 `frames/`。断言失败时也会导出已生成的画面。
 
 [RenderTests.m](LearnOpenGLES/LearnOpenGLESTests/RenderTests.m) 包含 82 个渲染测试和 9 个辅助测试。
 
 - 逐课加载真实资源，检查帧缓冲、GL 错误和提交结果。在提交前用 `glReadPixels` 读取 320 × 320 的画面，保存为 XCTest 附件。第 01 课应为纯绿色，其余课必须有可见内容。
-- 用动画时间 0.38 秒的画面对照 [Previews](LearnOpenGLES/LearnOpenGLES/Previews)。任一 RGB 通道相差超过 20 就记作差异像素，占比达到 1.5% 时失败。动画还会对比 1.2 秒的画面。另有图元面积、渐变色、滑块端点、相机移动与复位、正面和背面、透明顺序依赖、关卡切换和音效开关检查。
+- 用动画时间 0.38 秒的画面对照 [Previews](LearnOpenGLES/LearnOpenGLES/Previews)。任一 RGB 通道相差超过 20 就记作差异像素，占比达到 1.5% 时失败。动画还会对比 1.2 秒的画面。另有图元面积、渐变色、滑块端点、相机移动与复位、深度遮挡、正面和背面、透明顺序依赖、关卡切换和音效开关检查。
 - 辅助测试覆盖目录完整性、翻课及暂停继续、缓冲区缩放与视图释放、着色器缺失、视锥边界，以及游戏的碰撞检测、反射、增益、胜负和重开。测试失败、跳过，或课号、参考图与实际出图不一致时，脚本以非零状态退出。音效检查覆盖音频解码、事件和开关，未做扬声器听感判断。
 
-做练习时，主动改变画面可能让图像比对失败。先在测试报告里查看输出，确认改变符合预期，再决定是否更新对应的基准图。验证脚本不会覆盖基准图。模拟器结果只代表相应运行环境，真机 GPU 表现需另行核对。
+做练习时，主动改变画面可能让图像比对失败。先在测试报告里查看输出，确认改变符合预期，再决定是否更新对应的基准图。验证脚本不会覆盖基准图。不同 GPU 的边缘采样可能略有差异。第 31 课可以先看两个箱子的重叠处，左侧应由后画的蓝箱子覆盖，右侧应看到近处的珊瑚色箱子。
 
 ## 参考
 

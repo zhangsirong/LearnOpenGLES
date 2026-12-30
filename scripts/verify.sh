@@ -1,10 +1,25 @@
 #!/bin/bash
-# 用法：./scripts/verify.sh [模拟器 UDID]。只使用 iOS Simulator。
+# ./scripts/verify.sh [模拟器 UDID]
+# DEVELOPMENT_TEAM=团队ID ./scripts/verify.sh --device 真机UDID
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+usage() {
+  echo "用法：$0 [模拟器 UDID] 或 DEVELOPMENT_TEAM=团队ID $0 --device 真机UDID" >&2
+  exit 2
+}
+
+platform="iOS Simulator"
+settings=(-configuration Debug)
 device=${1:-}
-if [[ -z "$device" ]]; then
+if [[ "$device" == --device ]]; then
+  [[ $# == 2 && -n "${2:-}" && -n "${DEVELOPMENT_TEAM:-}" ]] || usage
+  platform=iOS
+  device=$2
+  settings+=("DEVELOPMENT_TEAM=$DEVELOPMENT_TEAM")
+elif [[ $# -gt 1 || "$device" == -* ]]; then
+  usage
+elif [[ -z "$device" ]]; then
   device=$(xcrun simctl list devices available --json | python3 -c '
 import json, sys
 phones = []
@@ -22,27 +37,32 @@ if not phones:
 print(max(phones)[2])')
 fi
 
+[[ "$device" =~ ^[[:xdigit:]][[:xdigit:]-]+$ ]] || usage
 mkdir -p build
 out=$(mktemp -d "$PWD/build/verify.XXXXXX")
-echo "模拟器 $device"
+echo "测试目标 $platform $device"
 echo "验证目录 $out"
+status=0
 xcodebuild test -project LearnOpenGLES/LearnOpenGLES.xcodeproj \
-  -scheme LearnOpenGLES -configuration Debug \
-  -destination "platform=iOS Simulator,id=$device" \
+  -scheme LearnOpenGLES "${settings[@]}" \
+  -destination "platform=$platform,id=$device" \
   -derivedDataPath "$PWD/build/DerivedData" -parallel-testing-enabled NO \
-  -resultBundlePath "$out/Tests.xcresult" | tee "$out/xcodebuild.log"
+  -resultBundlePath "$out/Tests.xcresult" | tee "$out/xcodebuild.log" || status=$?
+
+# 测试断言失败时仍然导出现场，便于把真机与基准图进行对照。
+if [[ ! -f "$out/Tests.xcresult/Info.plist" ]]; then
+  echo "没有生成可读取的测试报告，请查看 $out/xcodebuild.log" >&2
+  exit 1
+fi
 
 xcrun xcresulttool get test-results summary --path "$out/Tests.xcresult" > "$out/summary.json"
 xcrun xcresulttool export attachments --path "$out/Tests.xcresult" --output-path "$out/attachments"
-python3 - "$out" <<'PY'
+python3 - "$out" "$platform" "$device" "$status" <<'PY'
 import json, re, shutil, sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
 summary = json.loads((root / "summary.json").read_text())
-if summary["result"] != "Passed" or summary["skippedTests"] or summary["failedTests"]:
-    sys.exit("测试未全部通过，详见 " + str(root / "summary.json"))
-
 attachments = root / "attachments"
 frames = root / "frames"
 frames.mkdir()
@@ -57,6 +77,13 @@ for test in json.loads((attachments / "manifest.json").read_text()):
             sys.exit(f"重复的示例编号 {number}")
         seen.add(number)
         shutil.copyfile(attachments / item["exportedFileName"], frames / (name[1] + ".png"))
+devices = [item["device"] for item in summary["devicesAndConfigurations"]]
+if not devices or any(d["platform"] != sys.argv[2] or d["deviceId"].lower() != sys.argv[3].lower()
+                      for d in devices):
+    sys.exit("报告中的设备与指定目标不符，请查看 " + str(root / "summary.json"))
+if int(sys.argv[4]) or summary["result"] != "Passed" or summary["skippedTests"] or summary["failedTests"]:
+    sys.exit(f"测试未全部通过，已导出 {len(seen)} 张渲染图，详见 {root / 'summary.json'}")
+
 catalog = Path("LearnOpenGLES/LearnOpenGLES")
 numbers = [int(n) for n in re.findall(r"initWithNumber:(\d+) view:", (catalog / "LSLesson.m").read_text())]
 if not numbers or numbers != list(range(1, len(numbers) + 1)):

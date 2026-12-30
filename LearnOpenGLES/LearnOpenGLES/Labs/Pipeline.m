@@ -6,14 +6,6 @@ static void compareBoxes(GLuint p, LSMesh box) {
     LSDraw(box, p, LSTransform(V(-.09, .35, -.37), V(.87, .63, .32), -.43), V(.23, .69, 1));
 }
 
-static void halfScreen(BOOL right) {
-    GLint vp[4];
-    glGetIntegerv(GL_VIEWPORT, vp);
-    int half = vp[2] / 2;
-    glEnable(GL_SCISSOR_TEST);
-    glScissor(vp[0] + (right ? half : 0), vp[1], right ? vp[2] - half : half, vp[3]);
-}
-
 @implementation LSDepthView {
     GLuint _p;
     LSMesh _box;
@@ -29,13 +21,20 @@ static void halfScreen(BOOL right) {
     LSBackground(.05, .11, .18);
     glUseProgram(_p);
     matrix(_p, "vp", LSCamera(V(.4, .72, 3.9), V(0, 0, 0)));
-    halfScreen(NO);
+    // 先在整个视口按深度保留最近的片元，右侧保留这次绘制的结果。
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+    compareBoxes(_p, _box);
+
+    // 只覆盖左半屏。关闭深度测试，保持相同的绘制顺序，远处的蓝箱子最后写入。
+    GLint viewport[4];
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(viewport[0], viewport[1], viewport[2] / 2, viewport[3]);
     glDisable(GL_DEPTH_TEST);
     compareBoxes(_p, _box);
-    halfScreen(YES);
-    glEnable(GL_DEPTH_TEST);
-    compareBoxes(_p, _box);
     glDisable(GL_SCISSOR_TEST);
+    glEnable(GL_DEPTH_TEST);
 }
 
 @end

@@ -172,6 +172,16 @@ static NSUInteger differences(NSData *a, NSData *b)
         if (view.animated) {
             XCTAssertGreaterThan(differences(frame, [self frame:view at:1.2]), 120u, @"%@ 动画无变化", lesson.title);
         }
+        if (number == 31) {
+            // 两个箱子在屏幕中央相交。左侧按绘制顺序，右侧按深度选择可见面。
+            Pixel left = pixels[159 * side + 135], right = pixels[159 * side + 185];
+            XCTAssertGreaterThan(left.b, left.r);
+            XCTAssertGreaterThan(right.r, right.b);
+            // 正面的亮度高于背面。仅检查颜色主分量无法发现背面穿透。
+            XCTAssertGreaterThan(pixels[90 * side + 185].r, 130);
+            XCTAssertGreaterThan(pixels[220 * side + 185].b, 180);
+            XCTAssertEqual(differences(frame, [self frame:view at:1.2]), 0u);
+        }
         if (number == 34) {
             // 上、下两个面分别跨过左、右分界，重复绘制时也必须完整。
             XCTAssertGreaterThan(pixels[238 * side + 125].g, 180);
