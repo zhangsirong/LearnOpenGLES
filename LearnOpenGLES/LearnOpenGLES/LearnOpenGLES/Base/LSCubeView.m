@@ -164,7 +164,9 @@ static const GLfloat vertices[] = {
     glUseProgram(_program);
     glUniformMatrix4fv(glGetUniformLocation(_program, "projection"), 1, GL_FALSE, _projection.m);
 
-    [self addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(pan:)]];
+    UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(pan:)];
+    pan.allowedScrollTypesMask = UIScrollTypeMaskAll;
+    [self addGestureRecognizer:pan];
     UITapGestureRecognizer *reset = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(resetCamera)];
     reset.numberOfTapsRequired = 2;
     [self addGestureRecognizer:reset];

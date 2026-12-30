@@ -1,18 +1,26 @@
 #!/bin/bash
 # ./scripts/verify.sh [模拟器 UDID]
 # DEVELOPMENT_TEAM=团队ID ./scripts/verify.sh --device 真机UDID
+# DEVELOPMENT_TEAM=团队ID ./scripts/verify.sh --mac
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 usage() {
-  echo "用法：$0 [模拟器 UDID] 或 DEVELOPMENT_TEAM=团队ID $0 --device 真机UDID" >&2
+  echo "用法：$0 [模拟器 UDID]" >&2
+  echo "      DEVELOPMENT_TEAM=团队ID $0 --device 真机UDID" >&2
+  echo "      DEVELOPMENT_TEAM=团队ID $0 --mac" >&2
   exit 2
 }
 
 platform="iOS Simulator"
 settings=(-configuration Debug)
 device=${1:-}
-if [[ "$device" == --device ]]; then
+if [[ "$device" == --mac ]]; then
+  [[ $# == 1 && -n "${DEVELOPMENT_TEAM:-}" ]] || usage
+  platform=macOS
+  device=""
+  settings+=("DEVELOPMENT_TEAM=$DEVELOPMENT_TEAM")
+elif [[ "$device" == --device ]]; then
   [[ $# == 2 && -n "${2:-}" && -n "${DEVELOPMENT_TEAM:-}" ]] || usage
   platform=iOS
   device=$2
@@ -37,16 +45,24 @@ if not phones:
 print(max(phones)[2])')
 fi
 
-[[ "$device" =~ ^[[:xdigit:]][[:xdigit:]-]+$ ]] || usage
+if [[ "$platform" == macOS ]]; then
+  # 当前 scheme 仅有 iOS target。选择本机的 Designed for iPad 运行目标。
+  destination="platform=macOS,arch=arm64"
+  derived="$PWD/build/MacDerivedData"
+else
+  [[ "$device" =~ ^[[:xdigit:]][[:xdigit:]-]+$ ]] || usage
+  destination="platform=$platform,id=$device"
+  derived="$PWD/build/DerivedData"
+fi
 mkdir -p build
 out=$(mktemp -d "$PWD/build/verify.XXXXXX")
-echo "测试目标 $platform $device"
+echo "测试目标 $destination"
 echo "验证目录 $out"
 status=0
 xcodebuild test -project LearnOpenGLES/LearnOpenGLES.xcodeproj \
   -scheme LearnOpenGLES "${settings[@]}" \
-  -destination "platform=$platform,id=$device" \
-  -derivedDataPath "$PWD/build/DerivedData" -parallel-testing-enabled NO \
+  -destination "$destination" \
+  -derivedDataPath "$derived" -parallel-testing-enabled NO \
   -resultBundlePath "$out/Tests.xcresult" | tee "$out/xcodebuild.log" || status=$?
 
 # 测试断言失败时仍然导出现场，便于把真机与基准图进行对照。
@@ -78,8 +94,15 @@ for test in json.loads((attachments / "manifest.json").read_text()):
         seen.add(number)
         shutil.copyfile(attachments / item["exportedFileName"], frames / (name[1] + ".png"))
 devices = [item["device"] for item in summary["devicesAndConfigurations"]]
-if not devices or any(d["platform"] != sys.argv[2] or d["deviceId"].lower() != sys.argv[3].lower()
-                      for d in devices):
+platform, device_id = sys.argv[2:4]
+def matches_target(device):
+    if device["platform"] != platform:
+        return False
+    if platform == "macOS":
+        return device["architecture"] == "arm64"
+    return device["deviceId"].lower() == device_id.lower()
+
+if not devices or not all(map(matches_target, devices)):
     sys.exit("报告中的设备与指定目标不符，请查看 " + str(root / "summary.json"))
 if int(sys.argv[4]) or summary["result"] != "Passed" or summary["skippedTests"] or summary["failedTests"]:
     sys.exit(f"测试未全部通过，已导出 {len(seen)} 张渲染图，详见 {root / 'summary.json'}")

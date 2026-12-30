@@ -75,6 +75,8 @@ typedef struct {
         CGColorSpaceRef gray = CGColorSpaceCreateDeviceGray();
         CGContextRef ctx =
             CGBitmapContextCreate(NULL, 16 * 48, 6 * 72, 8, 16 * 48, gray, (CGBitmapInfo)kCGImageAlphaNone);
+        // 单通道图集只记录字形覆盖率。关闭屏幕字体增粗，保留灰度抗锯齿。
+        CGContextSetShouldSmoothFonts(ctx, false);
         CGContextSetGrayFillColor(ctx, 1, 1);
         for (int i = 0; i < 95; i++) {
             UniChar code = i + 32;

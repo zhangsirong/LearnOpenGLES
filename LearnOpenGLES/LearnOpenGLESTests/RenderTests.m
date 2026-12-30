@@ -235,6 +235,11 @@ static NSUInteger differences(NSData *a, NSData *b)
         if (number == 17 || (number >= 23 && number <= 27)) {
             LSCubeView *scene = (LSCubeView *)view;
             XCTAssertEqual(scene.gestureRecognizers.count, 2u);
+            UIPanGestureRecognizer *pan = nil;
+            for (UIGestureRecognizer *gesture in scene.gestureRecognizers) {
+                if ([gesture isKindOfClass:UIPanGestureRecognizer.class]) pan = (UIPanGestureRecognizer *)gesture;
+            }
+            XCTAssertEqual(pan.allowedScrollTypesMask, UIScrollTypeMaskAll);
             [scene moveCameraBy:CGPointMake(55, 32)];
             XCTAssertGreaterThan(differences(frame, [self frame:scene at:0.38]), 500u);
             [scene resetCamera];
@@ -441,6 +446,89 @@ static NSUInteger differences(NSData *a, NSData *b)
         if (button) return button;
     }
     return nil;
+}
+
+- (void)testLessonLayoutAcrossWindowSizes
+{
+    NSArray<LSLesson *> *lessons = [LSLesson.chapters valueForKeyPath:@"@unionOfArrays.self"];
+    LSTestViewController *detail = [[LSTestViewController alloc] initWithLesson:lessons[13]];
+    detail.view.frame = CGRectMake(0, 0, 360, 700);
+    [self.appWindow addSubview:detail.view];
+    @try {
+        detail.openGLView.paused = YES;
+        UIButton *next = [self buttonNamed:@"nextLesson" inView:detail.view];
+        XCTAssertNotNil(next);
+        BOOL sawColumns = NO, sawStack = NO;
+        for (NSValue *size in @[[NSValue valueWithCGSize:CGSizeMake(360, 700)],
+                                [NSValue valueWithCGSize:CGSizeMake(1100, 640)],
+                                [NSValue valueWithCGSize:CGSizeMake(820, 540)],
+                                [NSValue valueWithCGSize:CGSizeMake(736, 540)],
+                                [NSValue valueWithCGSize:CGSizeMake(360, 700)]]) {
+            detail.view.frame = (CGRect){CGPointZero, size.CGSizeValue};
+            [detail.view layoutIfNeeded];
+            // 横屏也可能因安全区不足而上下排列，例如 820 点宽的视图只有 736 点可用。
+            CGRect safe = detail.view.safeAreaLayoutGuide.layoutFrame;
+            CGRect canvas = detail.openGLView.frame;
+            CGRect button = [next convertRect:next.bounds toView:detail.view];
+            XCTAssertEqualWithAccuracy(canvas.size.width, canvas.size.height, .5);
+            XCTAssertGreaterThanOrEqual(canvas.size.width, 300);
+            XCTAssertTrue(CGRectContainsRect(CGRectInset(safe, -.5, -.5), canvas));
+            if (safe.size.width >= 760 && safe.size.width > safe.size.height) {
+                sawColumns = YES;
+                XCTAssertGreaterThan(CGRectGetMinX(button), CGRectGetMaxX(canvas));
+                XCTAssertTrue(CGRectContainsRect(safe, button));
+            } else {
+                sawStack = YES;
+                XCTAssertGreaterThan(CGRectGetMinY(button), CGRectGetMaxY(canvas));
+            }
+            XCTAssertTrue(detail.openGLView.isPaused);
+            XCTAssertNil(detail.openGLView.renderError);
+        }
+        XCTAssertTrue(sawColumns && sawStack);
+    } @finally {
+        [detail.view removeFromSuperview];
+    }
+}
+
+- (UIKeyCommand *)key:(NSString *)input inLesson:(UIViewController *)detail
+{
+    for (UIKeyCommand *key in detail.keyCommands) {
+        if ([key.input isEqualToString:input] && !key.modifierFlags) return key;
+    }
+    return nil;
+}
+
+- (void)testLessonKeyboardShortcuts
+{
+    UINavigationController *nav = (UINavigationController *)self.appWindow.rootViewController;
+    [nav popToRootViewControllerAnimated:NO];
+    NSArray<LSLesson *> *lessons = [LSLesson.chapters valueForKeyPath:@"@unionOfArrays.self"];
+    LSTestViewController *detail = [[LSTestViewController alloc] initWithLesson:lessons[13]];
+    [nav pushViewController:detail animated:NO];
+    [detail.view layoutIfNeeded];
+    void (^press)(NSString *) = ^(NSString *input) {
+        UIKeyCommand *key = [self key:input inLesson:nav.topViewController];
+        XCTAssertNotNil(key, @"缺少快捷键 %@", input);
+        if (key) XCTAssertTrue([UIApplication.sharedApplication sendAction:key.action
+                to:nav.topViewController from:key forEvent:nil]);
+    };
+    press(@" ");
+    XCTAssertTrue(detail.openGLView.isPaused);
+    press(@" ");
+    XCTAssertFalse(detail.openGLView.isPaused);
+    press(UIKeyInputRightArrow);
+    XCTAssertEqualObjects(nav.topViewController.title, @"15  多个立方体");
+    XCTAssertEqual(nav.viewControllers.count, 2u);
+    press(UIKeyInputLeftArrow);
+    XCTAssertEqualObjects(nav.topViewController.title, detail.title);
+    press(UIKeyInputEscape);
+    XCTAssertEqual(nav.topViewController, nav.viewControllers.firstObject);
+    LSTestViewController *first = [[LSTestViewController alloc] initWithLesson:lessons.firstObject];
+    LSTestViewController *last = [[LSTestViewController alloc] initWithLesson:lessons.lastObject];
+    XCTAssertNil([self key:@" " inLesson:first]);
+    XCTAssertNil([self key:UIKeyInputLeftArrow inLesson:first]);
+    XCTAssertNil([self key:UIKeyInputRightArrow inLesson:last]);
+    [nav popToRootViewControllerAnimated:NO];
 }
 
 - (void)testChapterBoundaryNavigation

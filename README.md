@@ -1,8 +1,8 @@
 # LearnOpenGLES
 
-用 Objective-C 和 OpenGL ES 3.0 在 iOS 上学习 [LearnOpenGL](https://learnopengl.com/Introduction)。**82 个示例**按原站的 8 个章节排列，对应 68 篇教程。每课都有真机渲染图、核心知识点和源码，可配合 [中文译本](https://learnopengl-cn.github.io/) 阅读。
+用 Objective-C 和 OpenGL ES 3.0 学习 [LearnOpenGL](https://learnopengl.com/Introduction)。同一份工程可在 iPhone、iPad 和搭载 Apple 芯片的 Mac 上运行。**82 个示例**按原站的 8 个章节排列，对应 68 篇教程。每课都有真机渲染图、核心知识点和源码，可配合 [中文译本](https://learnopengl-cn.github.io/) 阅读。
 
-[运行项目](#运行) · [逐课看图](#学习路线) · [桌面版与 ES 的差异](#桌面教程在-ios-上的对应做法) · [代码导读](#从哪一层看代码) · [验证全部示例](#验证全部示例)
+[运行项目](#运行) · [Mac 直接运行](#在-mac-上直接运行) · [逐课看图](#学习路线) · [桌面版与 ES 的差异](#桌面教程在-ios-上的对应做法) · [代码导读](#从哪一层看代码) · [验证全部示例](#验证全部示例)
 
 ## 章节目录
 
@@ -211,6 +211,22 @@
 
 应用的最低部署版本为 iOS 15，测试目标为 iOS 17。运行需要支持 OpenGL ES 3.0 的环境。工程保留已弃用的 OpenGL ES 接口，方便逐行对照教程。使用真机时需在 Xcode 中配置自己的签名团队。
 
+### 在 Mac 上直接运行
+
+搭载 Apple 芯片的 Mac 可以[直接运行 iPad 版](https://developer.apple.com/documentation/apple-silicon/running-your-ios-apps-in-macos)，沿用同一套 UIKit 界面和 OpenGL ES 渲染代码，无需启动模拟器或启用 Mac Catalyst。
+
+1. 打开工程，选择 `LearnOpenGLES` Scheme，把运行目标切换到 **My Mac (Designed for iPad, iPhone)**。
+2. 在 **Signing & Capabilities** 选择自己的开发团队。首次运行时，如果 Xcode 提示注册这台 Mac，先确认团队的[设备名额](https://developer.apple.com/help/account/devices/devices-overview/)，再完成注册并更新描述文件。
+3. 按 **⌘R** 打开课程目录。宽窗口左侧显示正方形画布，右侧显示讲解和操作按钮。窗口较窄时，讲解会移到画布下方。
+
+| 操作 | 键盘、鼠标或触控板 |
+| --- | --- |
+| 翻到上一课或下一课 | **←** 或 **→** |
+| 暂停或继续动画 | **空格** |
+| 返回课程目录 | **Esc** |
+| 调整第 11 课的纹理混合比例 | 拖动滑块 |
+| 移动第 17、23–27 课的相机 | 在画布上拖动、滚动鼠标滚轮或用触控板双指滚动，双击复位 |
+
 ## 桌面教程在 iOS 上的对应做法
 
 01–27 保留 GLSL ES 1.00 写法。28 起使用 GLSL ES 3.00，顶点属性由 `layout(location = ...)` 指定。原教程使用桌面 OpenGL，以下示例按 ES 3.0 的能力调整了实现。
@@ -249,15 +265,25 @@ DEVELOPMENT_TEAM="<Team ID>" ./scripts/verify.sh --device "<UDID>"
 
 脚本会在指定设备上安装并启动测试应用。团队 ID 仅传给这次构建。运行结束会核对测试报告中的平台与设备 ID。
 
+### 在 Mac 上验证 iPad 版
+
+按[上面的步骤](#在-mac-上直接运行)完成签名并成功运行一次后，保持 Mac 运行目标，按 **⌘U**。也可以在仓库根目录执行以下命令。
+
+```bash
+DEVELOPMENT_TEAM="<Team ID>" ./scripts/verify.sh --mac
+```
+
+脚本使用已有的签名和描述文件，不会自动注册设备。Mac 构建单独保存在 `build/MacDerivedData/`，脚本会核对测试报告中的平台为 macOS、架构为 arm64。
+
 ### 查看结果
 
 每次运行会在 `build/verify.*/` 下保留独立的 `Tests.xcresult`、`summary.json`、`xcodebuild.log` 和按课号排列的 `frames/`。断言失败时也会导出已生成的画面。
 
-[RenderTests.m](LearnOpenGLES/LearnOpenGLESTests/RenderTests.m) 包含 82 个渲染测试和 9 个辅助测试。
+[RenderTests.m](LearnOpenGLES/LearnOpenGLESTests/RenderTests.m) 包含 82 个渲染测试和 11 个辅助测试。
 
 - 逐课加载真实资源，检查帧缓冲、GL 错误和提交结果。在提交前用 `glReadPixels` 读取 320 × 320 的画面，保存为 XCTest 附件。第 01 课应为纯绿色，其余课必须有可见内容。
 - 用动画时间 0.38 秒的画面对照 [Previews](LearnOpenGLES/LearnOpenGLES/Previews)。任一 RGB 通道相差超过 20 就记作差异像素，占比达到 1.5% 时失败。动画还会对比 1.2 秒的画面。另有图元面积、渐变色、滑块端点、相机移动与复位、深度遮挡、正面和背面、透明顺序依赖、关卡切换和音效开关检查。
-- 辅助测试覆盖目录完整性、翻课及暂停继续、缓冲区缩放与视图释放、着色器缺失、视锥边界，以及游戏的碰撞检测、反射、增益、胜负和重开。测试失败、跳过，或课号、参考图与实际出图不一致时，脚本以非零状态退出。音效检查覆盖音频解码、事件和开关，未做扬声器听感判断。
+- 辅助测试覆盖目录完整性、翻课及暂停继续、键盘快捷键、宽窄窗口切换、缓冲区缩放与视图释放、着色器缺失、视锥边界，以及游戏的碰撞检测、反射、增益、胜负和重开。测试失败、跳过，或课号、参考图与实际出图不一致时，脚本以非零状态退出。音效检查覆盖音频解码、事件和开关，未做扬声器听感判断。
 
 做练习时，主动改变画面可能让图像比对失败。先在测试报告里查看输出，确认改变符合预期，再决定是否更新对应的基准图。验证脚本把新图写到本次运行的 `frames/`，不会覆盖测试基准图或 README 的[真机渲染图](docs/iphone)。不同 GPU 的边缘采样可能略有差异。第 31 课可以先看两个箱子的重叠处，左侧应由后画的蓝箱子覆盖，右侧应看到近处的珊瑚色箱子。
 
