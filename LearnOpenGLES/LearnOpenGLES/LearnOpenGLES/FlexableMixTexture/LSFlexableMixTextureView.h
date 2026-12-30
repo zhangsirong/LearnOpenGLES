@@ -6,9 +6,8 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import "LSBaseDisplayLinkView.h"
+#import "LSQuadView.h"
 
-@interface LSFlexableMixTextureView : LSBaseDisplayLinkView
-
-
+@interface LSFlexableMixTextureView : LSQuadView
+@property (nonatomic, readonly) UISlider *slider;
 @end

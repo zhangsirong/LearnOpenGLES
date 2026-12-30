@@ -6,8 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import <UIKit/UIKit.h>
+#import "LSQuadView.h"
 
-@interface LSBlendTextureView : UIView
-
+@interface LSBlendTextureView : LSQuadView
 @end

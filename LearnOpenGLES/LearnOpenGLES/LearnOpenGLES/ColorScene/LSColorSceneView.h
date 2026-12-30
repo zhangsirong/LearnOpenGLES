@@ -6,8 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import "LSBaseDisplayLinkView.h"
+#import "LSCubeView.h"
 
-@interface LSColorSceneView : LSBaseDisplayLinkView
-
+@interface LSColorSceneView : LSCubeView
 @end

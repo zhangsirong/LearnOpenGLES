@@ -1,4 +1,3 @@
-varying mediump vec3 ourColor;
 varying mediump vec2 TexCoord;
 
 uniform sampler2D ourTexture1;

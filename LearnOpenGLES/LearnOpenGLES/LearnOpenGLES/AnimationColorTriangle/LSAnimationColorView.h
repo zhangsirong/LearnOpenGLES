@@ -9,6 +9,4 @@
 #import "LSBaseDisplayLinkView.h"
 
 @interface LSAnimationColorView : LSBaseDisplayLinkView
-
-
 @end

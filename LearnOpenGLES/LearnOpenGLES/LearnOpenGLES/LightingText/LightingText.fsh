@@ -9,7 +9,7 @@ struct Material
 
 struct Light {
     vec3 position;
-    
+
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
@@ -25,7 +25,7 @@ uniform Light light;
 
 
 void main(void) {
-    
+
     // Ambient 环境分量
     vec3 ambient = light.ambient * vec3(texture2D(material.diffuse, TexCoords));
 
@@ -41,10 +41,10 @@ void main(void) {
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
     vec3 specular = light.specular * spec * vec3(texture2D(material.specular, TexCoords));
-    
-    // Emission。放射光分量
-    vec3 emission = vec3(texture2D(material.emission, TexCoords));
-    
+
+    // 自发光不乘光源强度。取贴图中间区域，方便在小屏幕上辨认字符。
+    vec3 emission = vec3(texture2D(material.emission, TexCoords * 0.32 + 0.34));
+
     vec3 result = ambient + diffuse + specular + emission;
     gl_FragColor = vec4(result, 1.0);
 

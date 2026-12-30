@@ -6,11 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import "LSBaseDisplayLinkView.h"
+#import "LSCubeView.h"
 
-/**
- 材质
- */
-@interface LSMaterialView : LSBaseDisplayLinkView
-
+@interface LSMaterialView : LSCubeView
 @end

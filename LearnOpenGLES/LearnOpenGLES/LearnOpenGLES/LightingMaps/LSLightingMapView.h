@@ -6,8 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import "LSBaseDisplayLinkView.h"
+#import "LSCubeView.h"
 
-@interface LSLightingMapView : LSBaseDisplayLinkView
-
+@interface LSLightingMapView : LSCubeView
 @end

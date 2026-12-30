@@ -97,6 +97,11 @@
 		1FEAC08C1E896E92000FEF59 /* LSBaseLightingView.m in Sources */ = {isa = PBXBuildFile; fileRef = 1FEAC08B1E896E92000FEF59 /* LSBaseLightingView.m */; };
 		1FEAC08F1E89708D000FEF59 /* BaseLighting.fsh in Resources */ = {isa = PBXBuildFile; fileRef = 1FEAC08D1E89708D000FEF59 /* BaseLighting.fsh */; };
 		1FEAC0901E89708D000FEF59 /* BaseLighting.vsh in Resources */ = {isa = PBXBuildFile; fileRef = 1FEAC08E1E89708D000FEF59 /* BaseLighting.vsh */; };
+		A00B00000000000000000013 /* LSLesson.m in Sources */ = {isa = PBXBuildFile; fileRef = A00B00000000000000000012 /* LSLesson.m */; };
+		A00B00000000000000000023 /* LSQuadView.m in Sources */ = {isa = PBXBuildFile; fileRef = A00B00000000000000000022 /* LSQuadView.m */; };
+		A00B00000000000000000033 /* LSCubeView.m in Sources */ = {isa = PBXBuildFile; fileRef = A00B00000000000000000032 /* LSCubeView.m */; };
+		A01000000000000000000001 /* RenderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A01000000000000000000002 /* RenderTests.m */; };
+		A02000000000000000000001 /* Previews in Resources */ = {isa = PBXBuildFile; fileRef = A02000000000000000000002 /* Previews */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -224,6 +229,15 @@
 		1FEAC08B1E896E92000FEF59 /* LSBaseLightingView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LSBaseLightingView.m; sourceTree = "<group>"; };
 		1FEAC08D1E89708D000FEF59 /* BaseLighting.fsh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.glsl; path = BaseLighting.fsh; sourceTree = "<group>"; };
 		1FEAC08E1E89708D000FEF59 /* BaseLighting.vsh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.glsl; path = BaseLighting.vsh; sourceTree = "<group>"; };
+		A00B00000000000000000011 /* LSLesson.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSLesson.h; sourceTree = "<group>"; };
+		A00B00000000000000000012 /* LSLesson.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSLesson.m; sourceTree = "<group>"; };
+		A00B00000000000000000021 /* LSQuadView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSQuadView.h; sourceTree = "<group>"; };
+		A00B00000000000000000022 /* LSQuadView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSQuadView.m; sourceTree = "<group>"; };
+		A00B00000000000000000031 /* LSCubeView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LSCubeView.h; sourceTree = "<group>"; };
+		A00B00000000000000000032 /* LSCubeView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LSCubeView.m; sourceTree = "<group>"; };
+		A01000000000000000000002 /* RenderTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenderTests.m; sourceTree = "<group>"; };
+		A01000000000000000000003 /* LearnOpenGLESTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LearnOpenGLESTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A02000000000000000000002 /* Previews */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Previews; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -241,6 +255,7 @@
 			isa = PBXGroup;
 			children = (
 				1F0F1E001E86591600C101F3 /* LearnOpenGLES */,
+				A01000000000000000000004 /* LearnOpenGLESTests */,
 				1F0F1DFF1E86591600C101F3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -249,6 +264,7 @@
 			isa = PBXGroup;
 			children = (
 				1F0F1DFE1E86591600C101F3 /* LearnOpenGLES.app */,
+				A01000000000000000000003 /* LearnOpenGLESTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -261,8 +277,11 @@
 				1F0F1E051E86591600C101F3 /* AppDelegate.m */,
 				1F0F1E071E86591600C101F3 /* RootViewController.h */,
 				1F0F1E081E86591600C101F3 /* RootViewController.m */,
+				A00B00000000000000000011 /* LSLesson.h */,
+				A00B00000000000000000012 /* LSLesson.m */,
 				1F0F1E1C1E8666C500C101F3 /* LSTestViewController.h */,
 				1F0F1E1D1E8666C500C101F3 /* LSTestViewController.m */,
+				A02000000000000000000002 /* Previews */,
 				1F0F1E0D1E86591600C101F3 /* Assets.xcassets */,
 				1F0F1E0F1E86591600C101F3 /* LaunchScreen.storyboard */,
 				1F0F1E121E86591600C101F3 /* Info.plist */,
@@ -522,6 +541,10 @@
 		1FE4D0CD1E87C0310076770A /* Base */ = {
 			isa = PBXGroup;
 			children = (
+				A00B00000000000000000021 /* LSQuadView.h */,
+				A00B00000000000000000022 /* LSQuadView.m */,
+				A00B00000000000000000031 /* LSCubeView.h */,
+				A00B00000000000000000032 /* LSCubeView.m */,
 				1FE4D0CE1E87C0420076770A /* LSBaseDisplayLinkView.h */,
 				1FE4D0CF1E87C0420076770A /* LSBaseDisplayLinkView.m */,
 			);
@@ -607,6 +630,14 @@
 			path = BaseLighting;
 			sourceTree = "<group>";
 		};
+		A01000000000000000000004 /* LearnOpenGLESTests */ = {
+			isa = PBXGroup;
+			children = (
+				A01000000000000000000002 /* RenderTests.m */,
+			);
+			path = LearnOpenGLESTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -626,6 +657,21 @@
 			productName = LearnOpenGLES;
 			productReference = 1F0F1DFE1E86591600C101F3 /* LearnOpenGLES.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A01000000000000000000008 /* LearnOpenGLESTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A01000000000000000000009 /* Build configuration list for PBXNativeTarget "LearnOpenGLESTests" */;
+			buildPhases = (
+				A01000000000000000000005 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = (
+				A01000000000000000000007 /* PBXTargetDependency */,
+			);
+			name = LearnOpenGLESTests;
+			productName = LearnOpenGLESTests;
+			productReference = A01000000000000000000003 /* LearnOpenGLESTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -657,6 +703,7 @@
 			projectRoot = "";
 			targets = (
 				1F0F1DFD1E86591600C101F3 /* LearnOpenGLES */,
+				A01000000000000000000008 /* LearnOpenGLESTests */,
 			);
 		};
 /* End PBXProject section */
@@ -700,6 +747,7 @@
 				1F1B9AC31E87030400D51365 /* container.jpg in Resources */,
 				1FCCE2B91E86CD3200DE68ED /* AnimationTriangle.vsh in Resources */,
 				1FE4D0E01E87E24D0076770A /* 3DCube.vsh in Resources */,
+				A02000000000000000000001 /* Previews in Resources */,
 				1F0F1E0E1E86591600C101F3 /* Assets.xcassets in Resources */,
 				1F4F21771E8C1904000A0733 /* Material.vsh in Resources */,
 				1FEAC0901E89708D000FEF59 /* BaseLighting.vsh in Resources */,
@@ -749,6 +797,9 @@
 				1F0F1E1E1E8666C500C101F3 /* LSTestViewController.m in Sources */,
 				1FCCE2A11E86BAD200DE68ED /* LSRectangleView.m in Sources */,
 				1F1B9AD31E87033900D51365 /* LSSampleTextureView.m in Sources */,
+				A00B00000000000000000013 /* LSLesson.m in Sources */,
+				A00B00000000000000000023 /* LSQuadView.m in Sources */,
+				A00B00000000000000000033 /* LSCubeView.m in Sources */,
 				1F0F1E061E86591600C101F3 /* AppDelegate.m in Sources */,
 				1FE4D0B41E87AB110076770A /* LSFourFaceTextureView.m in Sources */,
 				1F1736291E92B6C000E65D23 /* LSLightingTextView.m in Sources */,
@@ -769,6 +820,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A01000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A01000000000000000000001 /* RenderTests.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
@@ -781,6 +840,24 @@
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
+
+/* Begin PBXContainerItemProxy section */
+		A01000000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1F0F1DF61E86591600C101F3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1F0F1DFD1E86591600C101F3;
+			remoteInfo = LearnOpenGLES;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A01000000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1F0F1DFD1E86591600C101F3 /* LearnOpenGLES */;
+			targetProxy = A01000000000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1F0F1E131E86591600C101F3 /* Debug */ = {
@@ -823,7 +900,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -865,7 +942,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -877,9 +954,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) GLES_SILENCE_DEPRECATION=1";
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = LearnOpenGLES/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhang.LearnOpenGLES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -890,12 +968,43 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) GLES_SILENCE_DEPRECATION=1";
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = LearnOpenGLES/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhang.LearnOpenGLES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		A0100000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) GLES_SILENCE_DEPRECATION=1";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/LearnOpenGLES/**";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.zhang.LearnOpenGLESTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LearnOpenGLES.app/LearnOpenGLES";
+			};
+			name = Debug;
+		};
+		A0100000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) GLES_SILENCE_DEPRECATION=1";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/LearnOpenGLES/**";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.zhang.LearnOpenGLESTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LearnOpenGLES.app/LearnOpenGLES";
 			};
 			name = Release;
 		};
@@ -916,6 +1025,15 @@
 			buildConfigurations = (
 				1F0F1E161E86591600C101F3 /* Debug */,
 				1F0F1E171E86591600C101F3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A01000000000000000000009 /* Build configuration list for PBXNativeTarget "LearnOpenGLESTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0100000000000000000000A /* Debug */,
+				A0100000000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

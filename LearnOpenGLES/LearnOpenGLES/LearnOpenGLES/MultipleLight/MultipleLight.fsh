@@ -68,11 +68,11 @@ void main()
     
     // 第一步，计算平行光照
     vec3 result = CalcDirLight(dirLight, norm, viewDir);
-    // 第二步，计算顶点光照
+    // 第二步，累加四盏点光源的贡献
     for(int i = 0; i < NR_POINT_LIGHTS; i++){
         result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
     }
-    // 第二步，计算聚光灯
+    // 第三步，计算聚光灯
     result += CalcSpotLight(spotLight, norm, FragPos, viewDir);
 
     gl_FragColor = vec4(result, 1.0);
@@ -94,7 +94,7 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir)
     return (ambient + diffuse + specular);
 }
 
-// 计算定点光在确定位置的光照颜色
+// 计算点光源在当前片元处的光照颜色
 vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
 {
     vec3 lightDir = normalize(light.position - fragPos);

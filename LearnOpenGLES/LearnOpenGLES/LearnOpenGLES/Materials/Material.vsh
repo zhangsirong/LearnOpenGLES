@@ -9,12 +9,10 @@ uniform mat4 view;
 uniform mat4 projection;
 
 void main(void) {
-    
+
     FragPos = vec3(model * vec4(position, 1.0));
-    Normal = normal;
-//    Normal = mat3(transpose(inverse(model))) * normal;
+    // 模型仅旋转和平移，法线也要进入世界空间。非等比缩放时改用逆转置矩阵。
+    Normal = mat3(model) * normal;
 
     gl_Position = projection * view * model * vec4(position,1.0);
-
-
 }

@@ -6,9 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import <UIKit/UIKit.h>
+#import "LSBaseDisplayLinkView.h"
 
-@interface LSTriangleView : UIView
-
-
+@interface LSTriangleView : LSBaseDisplayLinkView
 @end

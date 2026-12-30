@@ -1,136 +1,83 @@
-//
-//  LSTestViewController.m
-//  LearnOpenGLES
-//
-//  Created by zsr on 2017/3/25.
-//  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
-//
-
-#define ViewClass(className)   [[NSClassFromString(className) alloc] initWithFrame:self.view.bounds]
-
 #import "LSTestViewController.h"
 #import "LSBaseDisplayLinkView.h"
+#import "LSLesson.h"
 
-@interface LSTestViewController ()
+@implementation LSTestViewController {
+    LSLesson *_lesson;
+}
 
-@property (nonatomic,strong) UIView* openGLView;
-
-@end
-
-@implementation LSTestViewController
-
-
+- (instancetype)initWithLesson:(LSLesson *)lesson
+{
+    if ((self = [super initWithNibName:nil bundle:nil])) {
+        _lesson = lesson;
+        self.title = [NSString stringWithFormat:@"%02ld  %@", (long)lesson.number, lesson.title];
+        self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+    }
+    return self;
+}
 
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    [self.view addSubview:self.openGLView];
-}
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    _openGLView = [[_lesson.viewClass alloc] initWithFrame:CGRectZero];
+    _openGLView.accessibilityIdentifier = NSStringFromClass(_lesson.viewClass);
+    _openGLView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:_openGLView];
 
-- (UIView *)openGLView
-{
-    if (!_openGLView) {
-        switch (self.index) {
-            case 0:
-                _openGLView = ViewClass(@"LSFirstView");
-                break;
-            case 1:
-                _openGLView = ViewClass(@"LSTriangleView");
-                break;
-            case 2:
-                _openGLView = ViewClass(@"LSRectangleView");
-                break;
-            case 3:
-                _openGLView = ViewClass(@"LSRectangleIndexView");
-                break;
-            case 4:
-                _openGLView = ViewClass(@"LSTwoTriangleView");
-                break;
-            case 5:
-                _openGLView = ViewClass(@"LSAnimationColorView");
-                break;
-            case 6:
-                _openGLView = ViewClass(@"LSGradientTriangleView");
-                break;
-            case 7:
-                _openGLView = ViewClass(@"LSSampleTextureView");
-                break;
-            case 8:
-                _openGLView = ViewClass(@"LSBlendTextureView");
-                break;
-            case 9:
-                _openGLView = ViewClass(@"LSFourFaceTextureView");
-                break;
-            case 10:
-                _openGLView = ViewClass(@"LSFlexableMixTextureView");
-                break;
-            case 11:
-                _openGLView = ViewClass(@"LSSampleTransformationView");
-                break;
-            case 12:
-                _openGLView = ViewClass(@"LS3DCoordinateView");
-                break;
-            case 13:
-                _openGLView = ViewClass(@"LS3DCubeView");
-                break;
-            case 14:
-                _openGLView = ViewClass(@"LSMore3DCubeView");
-                break;
-            case 15:
-                _openGLView = ViewClass(@"LS3DCubeCameraView");
-                break;
-            case 16:
-                _openGLView = ViewClass(@"LSMoveCameraView");
-                break;
-            case 17:
-                _openGLView = ViewClass(@"LSColorSceneView");
-                break;
-            case 18:
-                _openGLView = ViewClass(@"LSBaseLightingView");
-                break;
-            case 19:
-                _openGLView = ViewClass(@"LSMaterialView");
-                break;
-            case 20:
-                _openGLView = ViewClass(@"LSLightingMapView");
-                break;
-            case 21:
-                _openGLView = ViewClass(@"LSLightingTextView");
-                break;
-            case 22:
-                _openGLView = ViewClass(@"LSDirectionalLightView");
-                break;
-            case 23:
-                _openGLView = ViewClass(@"LSPointLightView");
-                break;
-            case 24:
-                _openGLView = ViewClass(@"LSFlashLightView");
-                break;
-            case 25:
-                _openGLView = ViewClass(@"LSMultiLightView");
-                break;
-            case 26:
-                _openGLView = ViewClass(@"LSMultipleLightView");
-                break;
-            default:
-                _openGLView = ViewClass(@"UIView");
-        }
+    UIScrollView *notes = [UIScrollView new];
+    notes.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:notes];
+    UILabel *topic = [UILabel new];
+    topic.text = _lesson.topic;
+    topic.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+    UILabel *body = [UILabel new];
+    body.text = _lesson.note;
+    body.textColor = UIColor.secondaryLabelColor;
+    body.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    for (UILabel *label in @[topic, body]) {
+        label.numberOfLines = 0;
+        label.adjustsFontForContentSizeCategory = YES;
     }
-    return _openGLView;
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[topic, body]];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 8;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [notes addSubview:stack];
+
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    NSLayoutConstraint *fill = [_openGLView.widthAnchor constraintEqualToAnchor:safe.widthAnchor];
+    fill.priority = UILayoutPriorityDefaultHigh;
+    [NSLayoutConstraint activateConstraints:@[
+        [_openGLView.topAnchor constraintEqualToAnchor:safe.topAnchor],
+        [_openGLView.centerXAnchor constraintEqualToAnchor:safe.centerXAnchor],
+        [_openGLView.heightAnchor constraintEqualToAnchor:_openGLView.widthAnchor],
+        [_openGLView.heightAnchor constraintLessThanOrEqualToAnchor:safe.heightAnchor multiplier:0.74],
+        fill,
+        [notes.topAnchor constraintEqualToAnchor:_openGLView.bottomAnchor constant:16],
+        [notes.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+        [notes.leadingAnchor constraintEqualToAnchor:self.view.layoutMarginsGuide.leadingAnchor],
+        [notes.trailingAnchor constraintEqualToAnchor:self.view.layoutMarginsGuide.trailingAnchor],
+        [stack.widthAnchor constraintEqualToAnchor:notes.frameLayoutGuide.widthAnchor],
+        [stack.topAnchor constraintEqualToAnchor:notes.contentLayoutGuide.topAnchor],
+        [stack.leadingAnchor constraintEqualToAnchor:notes.contentLayoutGuide.leadingAnchor],
+        [stack.trailingAnchor constraintEqualToAnchor:notes.contentLayoutGuide.trailingAnchor],
+        [stack.bottomAnchor constraintEqualToAnchor:notes.contentLayoutGuide.bottomAnchor constant:-16],
+    ]];
+    if (_openGLView.animated) [self updatePlaybackButton];
 }
 
-
-- (BOOL)prefersStatusBarHidden
+- (void)updatePlaybackButton
 {
-    return YES;
+    NSString *title = _openGLView.isPaused ? @"继续" : @"暂停";
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:title
+        style:UIBarButtonItemStylePlain target:self action:@selector(togglePlayback)];
 }
 
-- (void)dealloc
-{    
-    if ([self.openGLView isKindOfClass:[LSBaseDisplayLinkView class]]) {
-        //释放定时器
-        [(LSBaseDisplayLinkView*)self.openGLView invalidate];
-    }
+- (void)togglePlayback
+{
+    _openGLView.paused = !_openGLView.isPaused;
+    [self updatePlaybackButton];
 }
 
 @end

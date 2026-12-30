@@ -6,10 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import "LSBaseDisplayLinkView.h"
+#import "LSQuadView.h"
 
-@interface LSSampleTransformationView : LSBaseDisplayLinkView
-
-
-
+@interface LSSampleTransformationView : LSQuadView
 @end

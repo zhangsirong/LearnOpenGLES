@@ -1,5 +1,5 @@
-attribute vec4 Position;
+attribute vec4 position;
 
 void main(void) {
-    gl_Position = Position;
+    gl_Position = position;
 }

@@ -1,18 +1,9 @@
-//
-//  LSShaderTool.h
-//  LearnOpenGLES
-//
-//  Created by zsr on 2017/3/25.
-//  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
-//
-
 #import <Foundation/Foundation.h>
-#include <OpenGLES/ES3/gl.h>
+#import <OpenGLES/ES3/gl.h>
 
 @interface LSShaderTool : NSObject
-/**
- *创建一个着色器程序
- */
-+ (GLuint)getShaderWithVertexShaderFile:(NSString *)vShaderFile fragmentShaderFile:(NSString *)fShaderFile;
+
+/// 失败时返回 0，同时给出文件名和驱动的完整日志。
++ (GLuint)programWithVertex:(NSString *)vertex fragment:(NSString *)fragment error:(NSString **)error;
 
 @end

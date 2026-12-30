@@ -6,8 +6,7 @@
 //  Copyright © 2017年 Lpzsrong Inc. All rights reserved.
 //
 
-#import "LSBaseDisplayLinkView.h"
+#import "LSQuadView.h"
 
-@interface LS3DCoordinateView : LSBaseDisplayLinkView
-
+@interface LS3DCoordinateView : LSQuadView
 @end
